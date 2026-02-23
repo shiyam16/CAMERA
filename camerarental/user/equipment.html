@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipment Catalog - Camera Rentals</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cinema: {
+                            black: '#0a0a0a',
+                            dark: '#1a1a1a',
+                            medium: '#2a2a2a',
+                            light: '#404040'
+                        },
+                        Camera: {
+                            DEFAULT: '#FFD700', // Gold
+                            light: '#FFE44D',
+                            dark: '#B39700'
+                        },
+                        action: {
+                            DEFAULT: '#FF6B35', // Orange
+                            hover: '#FF8C61',
+                            active: '#E55A2B'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-cinema-black text-white h-screen overflow-hidden">
+    <div class="flex h-full">
+        <!-- Sidebar -->
+        <div id="sidebar" class="w-64 h-full hidden md:block"></div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+            <!-- Header -->
+            <header
+                class="bg-cinema-dark/50 backdrop-blur-md border-b border-white/5 p-6 flex justify-between items-center z-10">
+                <div>
+                    <h1 class="text-2xl font-bold font-display text-white">Equipment Catalog</h1>
+                    <p class="text-gray-400 text-sm mt-1">Browse and rent professional Camera equipment</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button id="notificationBtn"
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white hover:bg-action hover:text-white transition-colors relative">
+                        <i class="far fa-bell"></i>
+                        <!-- Badge will be injected here by JS -->
+                    </button>
+                    <a href="/user/profile.html"
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center overflow-hidden border border-white/10">
+                        <i class="far fa-user"></i>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <main class="flex-1 overflow-y-auto p-6 scroll-smooth">
+                <!-- Filters -->
+                <div class="glass-card mb-8 p-4 rounded-xl border border-white/5 flex flex-wrap gap-4 items-center">
+                    <div class="flex-1 min-w-[250px] relative">
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                        <input type="text" id="searchInput" placeholder="Search equipment..."
+                            class="w-full bg-black/40 border border-white/10 rounded-xl py-2 px-4 pl-10 text-white placeholder-gray-600 focus:outline-none focus:border-action/50 focus:ring-1 focus:ring-action/50 transition-all"
+                            onkeyup="filterEquipment()">
+                    </div>
+                    <select id="categoryFilter"
+                        class="bg-black/40 border border-white/10 text-white text-sm rounded-xl focus:ring-action focus:border-action block p-2.5 min-w-[150px]"
+                        onchange="filterEquipment()">
+                        <option value="all">All Categories</option>
+                        <option value="Camera">Camera</option>
+                        <option value="Lens">Lens</option>
+                        <option value="Gimbal">Gimbal</option>
+                        <option value="Lighting">Lighting</option>
+                        <option value="Tripod">Tripod</option>
+                    </select>
+                    <select id="sortFilter"
+                        class="bg-black/40 border border-white/10 text-white text-sm rounded-xl focus:ring-action focus:border-action block p-2.5 min-w-[150px]"
+                        onchange="filterEquipment()">
+                        <option value="name">Sort by Name</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                    </select>
+                </div>
+
+                <!-- Equipment Grid -->
+                <div id="equipmentContainer"
+                    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+
+                <!-- Footer Spacer -->
+                <div class="h-12"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Mobile Navigation (Bottom) -->
+    <div
+        class="md:hidden fixed bottom-0 left-0 right-0 bg-cinema-dark border-t border-white/10 p-4 flex justify-around items-center z-50 glass">
+        <a href="/user/dashboard.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-home text-xl mb-1"></i>
+            <span class="text-[10px]">Home</span>
+        </a>
+        <a href="/user/equipment.html" class="flex flex-col items-center text-action">
+            <i class="fas fa-Camera text-xl mb-1"></i>
+            <span class="text-[10px] font-bold">Gear</span>
+        </a>
+        <a href="/user/orders.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-box text-xl mb-1"></i>
+            <span class="text-[10px]">Orders</span>
+        </a>
+        <a href="/user/profile.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-user text-xl mb-1"></i>
+            <span class="text-[10px]">Profile</span>
+        </a>
+    </div>
+
+    <!-- Rent Modal -->
+    <div id="rentModal"
+        class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-[100] p-4">
+        <div
+            class="glass-card rounded-2xl p-8 max-w-md w-full border border-white/10 shadow-2xl transform scale-100 transition-all">
+            <h3 class="text-2xl font-bold text-white mb-6 font-display">Rent Equipment</h3>
+            <div id="rentModalContent" class="mb-6"></div>
+            <form onsubmit="submitRental(event)" class="space-y-4">
+                <div>
+                    <label class="block text-gray-400 text-xs font-bold uppercase tracking-wider mb-2">Start
+                        Date</label>
+                    <input type="date" id="startDate"
+                        class="w-full bg-black/40 border border-white/10 rounded-xl py-2 px-4 text-white placeholder-gray-600 focus:outline-none focus:border-action/50 focus:ring-1 focus:ring-action/50 transition-all"
+                        required>
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-xs font-bold uppercase tracking-wider mb-2">End Date</label>
+                    <input type="date" id="endDate"
+                        class="w-full bg-black/40 border border-white/10 rounded-xl py-2 px-4 text-white placeholder-gray-600 focus:outline-none focus:border-action/50 focus:ring-1 focus:ring-action/50 transition-all"
+                        required>
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-xs font-bold uppercase tracking-wider mb-2">Payment
+                        Method</label>
+                    <select id="paymentMethod"
+                        class="w-full bg-black/40 border border-white/10 rounded-xl py-2 px-4 text-white placeholder-gray-600 focus:outline-none focus:border-action/50 focus:ring-1 focus:ring-action/50 transition-all"
+                        required>
+                        <option value="Cash on Delivery">Cash on Delivery</option>
+                        <option value="Online Payment" disabled>Online Payment (Coming Soon)</option>
+                    </select>
+                </div>
+                <div class="p-4 bg-white/5 rounded-xl border border-white/5 mt-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-400 font-medium">Total Price:</span>
+                        <span id="totalPrice" class="text-2xl font-bold text-Camera">₹0</span>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-3 pt-4">
+                    <button type="button" onclick="closeRentModal()"
+                        class="px-6 py-2 rounded-lg border border-white/10 text-white hover:bg-white/5 transition-colors">Cancel</button>
+                    <button type="submit" class="btn-primary">Confirm Rental</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/data.js"></script>
+    <script src="/js/components.js"></script>
+    <script>
+        // Protect page
+        protectPage('user');
+
+        const user = getCurrentUser();
+
+        // Generate sidebar
+        document.getElementById('sidebar').innerHTML = generateSidebar('user', 'equipment');
+
+        let allEquipment = [];
+        let wishlistIds = [];
+        let currentRentEquipment = null;
+
+        // Load equipment
+        async function loadEquipment() {
+            allEquipment = await getAllEquipment();
+            const wishlist = await getWishlist();
+            wishlistIds = wishlist.map(item => item.id);
+            displayEquipment(allEquipment);
+        }
+
+        // Display equipment
+        function displayEquipment(equipment) {
+            const container = document.getElementById('equipmentContainer');
+            if (equipment.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12 glass-card rounded-xl border border-white/5 border-dashed">
+                        <div class="text-6xl mb-4 opacity-50">📷</div>
+                        <h3 class="text-xl font-bold text-white mb-2">No Equipment Found</h3>
+                        <p class="text-gray-500">Try adjusting your filters or search terms.</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = equipment.map(eq => {
+                    const isWishlisted = wishlistIds.includes(eq.id);
+                    return generateEquipmentCard(eq, isWishlisted);
+                }).join('');
+            }
+        }
+
+        // Filter and sort equipment
+        function filterEquipment() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            const sort = document.getElementById('sortFilter').value;
+
+            let filtered = [...allEquipment];
+
+            // Filter by category
+            if (category !== 'all') {
+                filtered = filtered.filter(eq => eq.category === category);
+            }
+
+            // Filter by search
+            if (searchTerm) {
+                filtered = filtered.filter(eq =>
+                    eq.name.toLowerCase().includes(searchTerm) ||
+                    eq.description.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            // Sort
+            if (sort === 'price-low') {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (sort === 'price-high') {
+                filtered.sort((a, b) => b.price - a.price);
+            } else {
+                filtered.sort((a, b) => a.name.localeCompare(b.name));
+            }
+
+            displayEquipment(filtered);
+        }
+
+        // Toggle wishlist (Available globally)
+        window.toggleWishlist = async function (equipmentId) {
+            const btn = document.getElementById(`wishlist-${equipmentId}`);
+            const isWishlisted = wishlistIds.includes(parseInt(equipmentId));
+
+            if (isWishlisted) {
+                const success = await removeFromWishlist(equipmentId);
+                if (success) {
+                    wishlistIds = wishlistIds.filter(id => id != equipmentId);
+                    if (btn) {
+                        btn.innerHTML = '<i class="far fa-heart"></i>';
+                        btn.classList.remove('text-action');
+                    }
+                    showToast('Removed from wishlist', 'success');
+                }
+            } else {
+                const success = await addToWishlist(equipmentId);
+                if (success) {
+                    wishlistIds.push(parseInt(equipmentId));
+                    if (btn) {
+                        btn.innerHTML = '<i class="fas fa-heart"></i>';
+                        btn.classList.add('text-action');
+                    }
+                    showToast('Added to wishlist', 'success');
+                }
+            }
+        }
+
+        // Rent equipment
+        window.rentEquipment = async function (equipmentId) {
+            currentRentEquipment = await getEquipmentById(equipmentId);
+            if (!currentRentEquipment) return;
+
+            document.getElementById('rentModalContent').innerHTML = `
+                <div class="flex gap-4 items-center mb-4 p-4 bg-white/5 rounded-xl border border-white/5">
+                    <img src="${currentRentEquipment.image}" class="w-20 h-20 object-cover rounded-lg">
+                    <div>
+                        <h4 class="font-bold text-lg text-white">${currentRentEquipment.name}</h4>
+                        <p class="text-gray-400 text-sm">${currentRentEquipment.category}</p>
+                        <p class="text-Camera font-bold mt-1">₹${currentRentEquipment.price} / day</p>
+                    </div>
+                </div>
+            `;
+
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('startDate').min = today;
+            document.getElementById('endDate').min = today;
+
+            document.getElementById('rentModal').classList.remove('hidden');
+            document.getElementById('rentModal').classList.add('flex');
+
+            // Calculate price on date change
+            document.getElementById('startDate').addEventListener('change', calculateTotal);
+            document.getElementById('endDate').addEventListener('change', calculateTotal);
+        }
+
+        function calculateTotal() {
+            const startDate = new Date(document.getElementById('startDate').value);
+            const endDate = new Date(document.getElementById('endDate').value);
+
+            // Allow same day rental (1 day)
+            if (startDate && endDate && endDate >= startDate) {
+                const days = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+                const total = days * currentRentEquipment.price;
+                document.getElementById('totalPrice').textContent = `₹${total}`;
+            } else {
+                document.getElementById('totalPrice').textContent = '₹0';
+            }
+        }
+
+        window.closeRentModal = function () {
+            document.getElementById('rentModal').classList.add('hidden');
+            document.getElementById('rentModal').classList.remove('flex');
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            document.getElementById('totalPrice').textContent = '₹0';
+            currentRentEquipment = null;
+        }
+
+        window.submitRental = async function (event) {
+            event.preventDefault();
+
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            const totalPrice = parseInt(document.getElementById('totalPrice').textContent.replace('₹', ''));
+
+            if (totalPrice <= 0) {
+                showToast('Invalid dates selected', 'error');
+                return;
+            }
+
+            const result = await createOrder({
+                equipmentId: currentRentEquipment.id,
+                equipmentName: currentRentEquipment.name,
+                startDate: startDate,
+                endDate: endDate,
+                totalPrice: totalPrice,
+                paymentMethod: paymentMethod
+            });
+
+            if (result.success) {
+                showToast('Order placed successfully!', 'success');
+                closeRentModal();
+                setTimeout(() => {
+                    window.location.href = '/user/orders.html';
+                }, 1500);
+            } else {
+                showToast(result.message || 'Failed to place order', 'error');
+            }
+        }
+
+        // Initialize
+        loadEquipment();
+
+        // Check if redirected with rent parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const rentId = urlParams.get('rent');
+        if (rentId) {
+            setTimeout(() => rentEquipment(rentId), 500);
+        }
+
+        // Setup Notifications
+        setupNotificationSystem();
+    </script>
+</body>
+
+</html>

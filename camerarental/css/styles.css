@@ -1,0 +1,151 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --bg-dark: #0a0a0a;
+    --bg-card: #1a1a1a;
+    --text-primary: #ffffff;
+    --text-secondary: #a3a3a3;
+    --accent-gold: #FFD700;
+    --accent-orange: #FF6B35;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: 'Outfit', sans-serif;
+}
+
+/* Glassmorphism */
+.glass {
+    background: rgba(26, 26, 26, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glass-card {
+    background: linear-gradient(145deg, #1a1a1a, #222222);
+    border: 1px solid rgba(255, 215, 0, 0.1);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0a0a0a;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #333;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-orange);
+}
+
+/* Button Component Styles (extracted for reuse) */
+.btn-primary {
+    @apply bg-action text-white font-bold py-3 px-6 rounded-full transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg hover:shadow-action/20 active:scale-95;
+    background: linear-gradient(135deg, var(--accent-orange), #ff8f00);
+}
+
+.btn-secondary {
+    @apply bg-transparent border-2 border-Camera text-Camera font-bold py-3 px-6 rounded-full transition-all duration-300 hover:bg-Camera hover:text-black active:scale-95;
+}
+
+.nav-link {
+    @apply text-gray-300 hover:text-Camera transition-colors duration-300 font-medium relative;
+}
+
+.nav-link::after {
+    content: '';
+    @apply absolute -bottom-1 left-0 w-0 h-0.5 bg-Camera transition-all duration-300;
+}
+
+.nav-link:hover::after {
+    @apply w-full;
+}
+
+/* Card Hover Effects */
+.equipment-card {
+    @apply relative overflow-hidden rounded-xl transition-all duration-500 group;
+}
+
+.equipment-card img {
+    @apply transition-transform duration-700 group-hover:scale-110;
+}
+
+.equipment-card-overlay {
+    @apply absolute inset-0 transition-opacity duration-300 p-0 pointer-events-none;
+}
+
+/* Sidebar */
+.sidebar {
+    background: #111;
+    border-right: 1px solid #333;
+}
+
+.sidebar-link {
+    @apply flex items-center gap-3 px-4 py-3 text-gray-400 hover:bg-white/5 hover:text-Camera transition-all duration-200 border-l-2 border-transparent;
+}
+
+.sidebar-link.active {
+    @apply bg-white/5 text-Camera border-Camera;
+}
+
+/* Animation Utilities */
+.animate-float {
+    animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+    0% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-20px);
+    }
+
+    100% {
+        transform: translateY(0px);
+    }
+}
+
+.animate-glow {
+    animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+    from {
+        text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+    }
+
+    to {
+        text-shadow: 0 0 20px rgba(255, 215, 0, 0.8), 0 0 30px rgba(255, 107, 53, 0.6);
+    }
+}
+
+/* Date Picker Icon Visibility for Dark Mode */
+::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    opacity: 0.8;
+    cursor: pointer;
+}

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders Management - Camera Rentals</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cinema: {
+                            black: '#0a0a0a',
+                            dark: '#1a1a1a',
+                            medium: '#2a2a2a',
+                            light: '#404040'
+                        },
+                        Camera: {
+                            DEFAULT: '#FFD700', // Gold
+                            light: '#FFE44D',
+                            dark: '#B39700'
+                        },
+                        action: {
+                            DEFAULT: '#FF6B35', // Orange
+                            hover: '#FF8C61',
+                            active: '#E55A2B'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-cinema-black text-white h-screen overflow-hidden">
+    <div class="flex h-full">
+        <!-- Sidebar -->
+        <div id="sidebar" class="w-64 h-full hidden md:block"></div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+            <!-- Header -->
+            <header
+                class="bg-cinema-dark/50 backdrop-blur-md border-b border-white/5 p-6 flex justify-between items-center z-10">
+                <div>
+                    <h1 class="text-2xl font-bold font-display text-white">Orders Management</h1>
+                    <p class="text-gray-400 text-sm mt-1">View and manage all customer orders</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div
+                        class="w-10 h-10 rounded-full bg-action flex items-center justify-center font-bold text-white shadow-lg shadow-action/20">
+                        A
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <main class="flex-1 overflow-y-auto p-6 scroll-smooth">
+                <!-- Filters -->
+                <div class="glass-card mb-8 p-4 rounded-xl border border-white/5 flex flex-wrap gap-4 items-center">
+                    <div class="flex-1 min-w-[250px] relative">
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                        <input type="text" id="searchInput" placeholder="Search by customer name or order ID..."
+                            class="w-full bg-black/40 border border-white/10 rounded-xl py-2 px-4 pl-10 text-white placeholder-gray-600 focus:outline-none focus:border-action/50 focus:ring-1 focus:ring-action/50 transition-all"
+                            onkeyup="filterOrders()">
+                    </div>
+                    <select id="statusFilter"
+                        class="bg-black/40 border border-white/10 text-white text-sm rounded-xl focus:ring-action focus:border-action block p-2.5 min-w-[150px]"
+                        onchange="filterOrders()">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+
+                <!-- Orders Grid -->
+                <div id="ordersContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-[800px] mx-auto"></div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="text-center py-20 hidden">
+                    <div class="text-6xl mb-6 opacity-50">📦</div>
+                    <h3 class="text-xl font-bold text-white mb-2">No Orders Found</h3>
+                    <p class="text-gray-500">There are no orders matching your criteria</p>
+                </div>
+
+                <!-- Footer Spacer -->
+                <div class="h-12"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Mobile Navigation (Bottom) -->
+    <div
+        class="md:hidden fixed bottom-0 left-0 right-0 bg-cinema-dark border-t border-white/10 p-4 flex justify-around items-center z-50 glass">
+        <a href="/admin/dashboard.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-chart-line text-xl mb-1"></i>
+            <span class="text-[10px]">Dash</span>
+        </a>
+        <a href="/admin/orders.html" class="flex flex-col items-center text-action">
+            <i class="fas fa-box text-xl mb-1"></i>
+            <span class="text-[10px] font-bold">Orders</span>
+        </a>
+        <a href="/admin/equipment.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-Camera text-xl mb-1"></i>
+            <span class="text-[10px]">Gear</span>
+        </a>
+        <a href="/admin/users.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-users text-xl mb-1"></i>
+            <span class="text-[10px]">Users</span>
+        </a>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/data.js"></script>
+    <script src="/js/components.js"></script>
+    <script>
+        // Protect page
+        protectPage('admin');
+
+        // Generate sidebar
+        document.getElementById('sidebar').innerHTML = generateSidebar('admin', 'orders');
+
+        let allOrders = [];
+
+        // Load all orders
+        async function loadOrders() {
+            allOrders = await getAllOrders();
+            displayOrders(allOrders);
+        }
+
+        // Display orders
+        function displayOrders(orders) {
+            const container = document.getElementById('ordersContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            if (orders.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            container.innerHTML = orders.map(order => generateOrderCard(order, true)).join('');
+        }
+
+        // Filter orders
+        function filterOrders() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            let filtered = [...allOrders];
+
+            // Filter by status
+            if (statusFilter !== 'all') {
+                filtered = filtered.filter(order => order.status === statusFilter);
+            }
+
+            // Filter by search term
+            if (searchTerm) {
+                filtered = filtered.filter(order =>
+                    (order.userName && order.userName.toLowerCase().includes(searchTerm)) ||
+                    (order.userEmail && order.userEmail.toLowerCase().includes(searchTerm)) ||
+                    String(order.id).toLowerCase().includes(searchTerm) ||
+                    (order.equipmentName && order.equipmentName.toLowerCase().includes(searchTerm))
+                );
+            }
+
+            displayOrders(filtered);
+        }
+
+        // Update order status
+        window.updateStatus = async function (orderId, newStatus) {
+            const success = await updateOrderStatus(orderId, newStatus);
+            if (success) {
+                showToast('Order status updated successfully', 'success');
+                await loadOrders();
+            } else {
+                showToast('Failed to update order status', 'error');
+            }
+        }
+
+        // Initialize
+        loadOrders();
+    </script>
+</body>
+
+</html>

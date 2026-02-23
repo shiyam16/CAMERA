@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Camera Rentals</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cinema: {
+                            black: '#0a0a0a',
+                            dark: '#1a1a1a',
+                            medium: '#2a2a2a',
+                            light: '#404040'
+                        },
+                        Camera: {
+                            DEFAULT: '#FFD700', // Gold
+                            light: '#FFE44D',
+                            dark: '#B39700'
+                        },
+                        action: {
+                            DEFAULT: '#FF6B35', // Orange
+                            hover: '#FF8C61',
+                            active: '#E55A2B'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/css/styles.css">
+    <!-- Add FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-cinema-black text-white h-screen overflow-hidden">
+    <div class="flex h-full">
+        <!-- Sidebar -->
+        <div id="sidebar" class="w-64 h-full hidden md:block"></div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+            <!-- Header -->
+            <header
+                class="bg-cinema-dark/50 backdrop-blur-md border-b border-white/5 p-6 flex justify-between items-center z-10">
+                <div>
+                    <h1 class="text-2xl font-bold font-display text-white">Admin Dashboard</h1>
+                    <p class="text-gray-400 text-sm mt-1">Overview of system performance</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white hover:bg-action hover:text-white transition-colors">
+                        <i class="far fa-bell"></i>
+                    </button>
+                    <div
+                        class="w-10 h-10 rounded-full bg-action flex items-center justify-center font-bold text-white shadow-lg shadow-action/20">
+                        A
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <main class="flex-1 overflow-y-auto p-6 scroll-smooth">
+                <!-- Stats Grid -->
+                <div id="statsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Loading Stats -->
+                    <div class="glass-card h-32 animate-pulse"></div>
+                    <div class="glass-card h-32 animate-pulse"></div>
+                    <div class="glass-card h-32 animate-pulse"></div>
+                    <div class="glass-card h-32 animate-pulse"></div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <a href="/admin/orders.html"
+                        class="glass-card p-6 flex items-center gap-4 hover:bg-white/5 transition-all duration-300 group border border-white/5 hover:border-action/50">
+                        <div
+                            class="w-12 h-12 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+                            📦
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-white group-hover:text-action transition-colors">Manage Orders
+                            </h3>
+                            <p class="text-sm text-gray-500">View and update statuses</p>
+                        </div>
+                    </a>
+                    <a href="/admin/equipment.html"
+                        class="glass-card p-6 flex items-center gap-4 hover:bg-white/5 transition-all duration-300 group border border-white/5 hover:border-action/50">
+                        <div
+                            class="w-12 h-12 rounded-lg bg-green-500/20 text-green-400 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+                            📷
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-white group-hover:text-action transition-colors">Manage Equipment
+                            </h3>
+                            <p class="text-sm text-gray-500">Add or edit inventory</p>
+                        </div>
+                    </a>
+                    <a href="/admin/users.html"
+                        class="glass-card p-6 flex items-center gap-4 hover:bg-white/5 transition-all duration-300 group border border-white/5 hover:border-action/50">
+                        <div
+                            class="w-12 h-12 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+                            👥
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-white group-hover:text-action transition-colors">Manage Users</h3>
+                            <p class="text-sm text-gray-500">View registered accounts</p>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Recent Orders -->
+                <div class="glass-card rounded-xl border border-white/5 overflow-hidden">
+                    <div class="p-6 border-b border-white/5 flex justify-between items-center bg-cinema-medium/50">
+                        <h2 class="text-xl font-bold text-white font-display">Recent Orders</h2>
+                        <a href="/admin/orders.html"
+                            class="text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-colors">View
+                            All</a>
+                    </div>
+                    <div id="recentOrders" class="p-6"></div>
+                </div>
+
+                <!-- Footer Spacer -->
+                <div class="h-12"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Mobile Navigation (Bottom) -->
+    <div
+        class="md:hidden fixed bottom-0 left-0 right-0 bg-cinema-dark border-t border-white/10 p-4 flex justify-around items-center z-50 glass">
+        <a href="/admin/dashboard.html" class="flex flex-col items-center text-action">
+            <i class="fas fa-chart-line text-xl mb-1"></i>
+            <span class="text-[10px] font-bold">Dash</span>
+        </a>
+        <a href="/admin/orders.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-box text-xl mb-1"></i>
+            <span class="text-[10px]">Orders</span>
+        </a>
+        <a href="/admin/equipment.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-Camera text-xl mb-1"></i>
+            <span class="text-[10px]">Gear</span>
+        </a>
+        <a href="/admin/users.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-users text-xl mb-1"></i>
+            <span class="text-[10px]">Users</span>
+        </a>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/data.js"></script>
+    <script src="/js/components.js"></script>
+    <script>
+        // Protect page
+        protectPage('admin');
+
+        // Generate sidebar
+        document.getElementById('sidebar').innerHTML = generateSidebar('admin', 'dashboard');
+
+        // Load stats
+        async function loadStats() {
+            const orders = await getAllOrders();
+            const users = await getUsers();
+            const equipment = await getAllEquipment();
+            const pendingOrders = orders.filter(o => o.status === 'pending').length;
+
+            const stats = [
+                { icon: '<i class="fas fa-box"></i>', title: 'Total Orders', value: orders.length, color: 'text-action' },
+                { icon: '<i class="fas fa-users"></i>', title: 'Total Users', value: users.length, color: 'text-blue-500' },
+                { icon: '<i class="fas fa-Camera"></i>', title: 'Equipment', value: equipment.length, color: 'text-green-500' },
+                { icon: '<i class="fas fa-clock"></i>', title: 'Pending', value: pendingOrders, color: 'text-Camera' }
+            ];
+
+            document.getElementById('statsContainer').innerHTML = stats.map(stat =>
+                generateStatsCard(stat.icon, stat.title, stat.value, stat.color)
+            ).join('');
+        }
+
+        // Load recent orders
+        async function loadRecentOrders() {
+            const orders = (await getAllOrders()).slice(0, 5); // backend orders are already sorted desc usually, if not we sort here
+
+            if (orders.length === 0) {
+                document.getElementById('recentOrders').innerHTML = `
+                    <p class="text-gray-500 text-center py-8">No orders yet</p>
+                `;
+                return;
+            }
+
+            document.getElementById('recentOrders').innerHTML = `
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-gray-400 text-sm border-b border-white/10">
+                                <th class="p-4 font-medium">Order ID</th>
+                                <th class="p-4 font-medium">Customer</th>
+                                <th class="p-4 font-medium">Equipment</th>
+                                <th class="p-4 font-medium">Date</th>
+                                <th class="p-4 font-medium">Status</th>
+                                <th class="p-4 font-medium">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-gray-300 text-sm">
+                            ${orders.map(order => `
+                                <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+                                    <td class="p-4 font-mono text-Camera">#${order.id}</td>
+                                    <td class="p-4 font-bold text-white">${order.userName || 'User'}</td>
+                                    <td class="p-4">${order.equipmentName}</td>
+                                    <td class="p-4 text-gray-500">${new Date(order.created_at).toLocaleDateString()}</td>
+                                    <td class="p-4">
+                                        <span class="px-2 py-1 rounded text-xs font-bold uppercase ${order.status === 'pending' ? 'bg-yellow-500/10 text-yellow-500' :
+                    order.status === 'confirmed' ? 'bg-blue-500/10 text-blue-500' :
+                        order.status === 'completed' ? 'bg-green-500/10 text-green-500' :
+                            'bg-red-500/10 text-red-500'
+                }">
+                                            ${order.status}
+                                        </span>
+                                    </td>
+                                    <td class="p-4 font-bold text-white">₹${order.total_price}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // Define updateStatus globally so inline event handlers work
+        window.updateStatus = async function (orderId, newStatus) {
+            const success = await updateOrderStatus(orderId, newStatus);
+            if (success) {
+                showToast(`Order status updated to ${newStatus}`, 'success');
+                // Reload data
+                await loadStats();
+                await loadRecentOrders();
+            } else {
+                showToast('Failed to update status', 'error');
+            }
+        }
+
+        // Initialize
+        async function initDashboard() {
+            await loadStats();
+            await loadRecentOrders();
+        }
+
+        initDashboard();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camera Rental | Premium Camera Gear</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cinema: {
+                            black: '#0a0a0a',
+                            dark: '#1a1a1a',
+                            medium: '#2a2a2a',
+                            light: '#404040'
+                        },
+                        Camera: {
+                            DEFAULT: '#FFD700', // Gold
+                            light: '#FFE44D',
+                            dark: '#B39700'
+                        },
+                        action: {
+                            DEFAULT: '#FF6B35', // Orange
+                            hover: '#FF8C61',
+                            active: '#E55A2B'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/css/styles.css">
+    <!-- Add FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-cinema-black text-white min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-50 transition-all duration-300 glass" id="navbar">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <!-- Logo -->
+                <a href="/" class="flex items-center gap-2 group">
+                    <span class="text-3xl animate-bounce">🎥</span>
+                    <span
+                        class="font-display font-bold text-2xl tracking-wider group-hover:text-Camera transition-colors">
+                        Camera<span class="text-action">RENTAL</span>
+                    </span>
+                </a>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#equipment" class="nav-link">Equipment</a>
+                    <a href="#about" class="nav-link">About</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                </div>
+
+                <!-- Auth Buttons -->
+                <div class="flex items-center gap-4" id="auth-buttons">
+                    <a href="/login.html"
+                        class="hidden md:block text-gray-300 hover:text-white font-medium transition-colors">Log In</a>
+                    <a href="/register.html" class="btn-primary flex items-center gap-2">
+                        <span>Get Started</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+        <!-- Background Glow -->
+        <div
+            class="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-action/20 to-transparent blur-3xl pointer-events-none">
+        </div>
+        <div
+            class="absolute bottom-0 left-0 w-1/3 h-full bg-gradient-to-t from-Camera/10 to-transparent blur-3xl pointer-events-none">
+        </div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <!-- Content -->
+                <div class="fade-in">
+                    <div
+                        class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6 w-auto">
+                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        <span class="text-sm font-medium text-gray-300">Available for Immediate Rental</span>
+                    </div>
+
+                    <h1 class="text-6xl md:text-7xl font-display font-bold leading-tight mb-6">
+                        Capture Your <br>
+                        <span
+                            class="text-transparent bg-clip-text bg-gradient-to-r from-Camera to-action animate-gradient">Masterpiece</span>
+                    </h1>
+
+                    <p class="text-xl text-gray-400 mb-10 leading-relaxed max-w-lg">
+                        Premium Camera gear for filmmakers and photographers.
+                        Experience the cinema-quality difference with our curated collection.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="#equipment" class="btn-primary text-center">
+                            Browse Collection
+                        </a>
+                    </div>
+
+                    <!-- Trust Indicators -->
+                    <div
+                        class="mt-12 pt-8 border-t border-white/10 flex items-center gap-8 text-gray-500 opacity-70 grayscale hover:grayscale-0 transition-all duration-500">
+                        <!-- Replaced specific brand logos with generic text/icons for legal safety if needed, 
+                             but sticking to text for 'brands' style -->
+                        <span class="text-lg font-bold">SONY</span>
+                        <span class="text-lg font-bold">CANON</span>
+                        <span class="text-lg font-bold">RED</span>
+                        <span class="text-lg font-bold">ARRI</span>
+                    </div>
+                </div>
+
+                <!-- Hero Visual -->
+                <div class="relative hidden lg:block animate-float">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-r from-action/20 to-Camera/20 blur-3xl rounded-full transform scale-75">
+                    </div>
+                    <!-- Placeholder using styling since we can't fetch images easily right now without URL -->
+                    <div
+                        class="relative glass-card p-8 rounded-2xl border border-white/10 backdrop-blur-md transform rotate-3 hover:rotate-0 transition-transform duration-500">
+                        <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800&q=80" alt="Camera"
+                            class="w-full h-64 object-cover rounded-lg mb-4">
+                        <div class="space-y-4">
+                            <div class="h-4 bg-white/10 rounded w-3/4"></div>
+                            <div class="h-4 bg-white/10 rounded w-1/2"></div>
+                            <div class="flex justify-between items-end mt-8">
+                                <div>
+                                    <div class="text-sm text-gray-400">Daily Rate</div>
+                                    <div class="text-2xl font-bold text-Camera">₹800.00</div>
+                                </div>
+                                <a href="/login.html" class="btn-primary py-2 px-4 text-sm">Rent Now</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Featured Equipment Section -->
+    <section id="equipment" class="py-24 bg-cinema-dark relative">
+        <div class="container mx-auto px-6">
+            <div class="flex justify-between items-end mb-12">
+                <div>
+                    <h2 class="text-4xl font-display font-bold mb-4">Trending Gear</h2>
+                    <p class="text-gray-400">Top-rated equipment chosen by professionals</p>
+                </div>
+                <a href="/login.html"
+                    class="hidden md:flex items-center gap-2 text-action hover:text-white transition-colors">
+                    View Full Catalog <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="glass-card equipment-card group">
+                    <a href="/login.html"
+                        class="block relative h-64 bg-cinema-medium group-hover:bg-cinema-light transition-colors overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1516724562728-afc824a36e84?w=800&q=80"
+                            alt="Sony A7S III"
+                            class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500">
+                        <div class="equipment-card-overlay">
+                            <span class="btn-primary shadow-xl text-center px-6">View Details</span>
+                        </div>
+                        <button
+                            class="absolute top-4 right-4 p-2 rounded-full bg-black/50 text-white hover:text-action transition-colors z-20">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </a>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-bold">Sony A7S III</h3>
+                            <span class="bg-action/20 text-action text-xs font-bold px-2 py-1 rounded">4K 120P</span>
+                        </div>
+                        <p class="text-sm text-gray-400 mb-4">Full-frame mirrorless Camera optimized for video</p>
+                        <div class="flex justify-between items-center border-t border-white/10 pt-4">
+                            <span class="text-xl font-bold text-Camera">₹1200<span
+                                    class="text-sm text-gray-500 font-normal">/day</span></span>
+                            <span class="text-sm text-green-400 flex items-center gap-1"><i
+                                    class="fas fa-check-circle"></i> Available</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="glass-card equipment-card group">
+                    <a href="/login.html"
+                        class="block relative h-64 bg-cinema-medium group-hover:bg-cinema-light transition-colors overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1590486803833-1c5dc8ddd4c8?w=800&q=80"
+                            alt="RED Komodo 6K"
+                            class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500">
+                        <div class="equipment-card-overlay">
+                            <span class="btn-primary shadow-xl text-center px-6">View Details</span>
+                        </div>
+                        <button
+                            class="absolute top-4 right-4 p-2 rounded-full bg-black/50 text-white hover:text-action transition-colors z-20">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </a>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-bold">RED Komodo 6K</h3>
+                            <span class="bg-action/20 text-action text-xs font-bold px-2 py-1 rounded">CINEMA</span>
+                        </div>
+                        <p class="text-sm text-gray-400 mb-4">Compact cinema Camera with global shutter</p>
+                        <div class="flex justify-between items-center border-t border-white/10 pt-4">
+                            <span class="text-xl font-bold text-Camera">₹2500<span
+                                    class="text-sm text-gray-500 font-normal">/day</span></span>
+                            <span class="text-sm text-green-400 flex items-center gap-1"><i
+                                    class="fas fa-check-circle"></i> Available</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="glass-card equipment-card group">
+                    <a href="/login.html"
+                        class="block relative h-64 bg-cinema-medium group-hover:bg-cinema-light transition-colors overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1617005082133-548c4dd27f35?w=800&q=80"
+                            alt="G Master 24-70mm"
+                            class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500">
+                        <div class="equipment-card-overlay">
+                            <span class="btn-primary shadow-xl text-center px-6">View Details</span>
+                        </div>
+                        <button
+                            class="absolute top-4 right-4 p-2 rounded-full bg-black/50 text-white hover:text-action transition-colors z-20">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </a>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-bold">G Master 24-70mm</h3>
+                            <span class="bg-action/20 text-action text-xs font-bold px-2 py-1 rounded">LENS</span>
+                        </div>
+                        <p class="text-sm text-gray-400 mb-4">Premium zoom lens for versatile shots</p>
+                        <div class="flex justify-between items-center border-t border-white/10 pt-4">
+                            <span class="text-xl font-bold text-Camera">₹800<span
+                                    class="text-sm text-gray-500 font-normal">/day</span></span>
+                            <span class="text-sm text-green-400 flex items-center gap-1"><i
+                                    class="fas fa-check-circle"></i> Available</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center md:hidden">
+                <a href="/login.html" class="btn-secondary w-full">View Full Catalog</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us -->
+    <section class="py-24 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-cinema-black to-cinema-dark opacity-50"></div>
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <h2 class="text-4xl font-display font-bold mb-4">Why Camera Rental?</h2>
+                <p class="text-gray-400">We provide more than just equipment; we provide reliable production support.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="text-center p-6">
+                    <div
+                        class="w-16 h-16 mx-auto bg-action/10 rounded-2xl flex items-center justify-center text-2xl mb-4 text-action">
+                        ⚡
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Instant Booking</h3>
+                    <p class="text-sm text-gray-400">Real-time availability and instant confirmation tracking.</p>
+                </div>
+                <div class="text-center p-6">
+                    <div
+                        class="w-16 h-16 mx-auto bg-Camera/10 rounded-2xl flex items-center justify-center text-2xl mb-4 text-Camera">
+                        🛡️
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Full Insurance</h3>
+                    <p class="text-sm text-gray-400">Every rental comes with comprehensive damage protection.</p>
+                </div>
+                <div class="text-center p-6">
+                    <div
+                        class="w-16 h-16 mx-auto bg-blue-500/10 rounded-2xl flex items-center justify-center text-2xl mb-4 text-blue-400">
+                        🎓
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Expert Support</h3>
+                    <p class="text-sm text-gray-400">24/7 technical assistance from working professionals.</p>
+                </div>
+                <div class="text-center p-6">
+                    <div
+                        class="w-16 h-16 mx-auto bg-purple-500/10 rounded-2xl flex items-center justify-center text-2xl mb-4 text-purple-400">
+                        🚛
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">In-Store Pickup</h3>
+                    <p class="text-sm text-gray-400">Visit our store, verify your equipment, and start shooting
+                        instantly.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Credentials -->
+    <section class="py-12 border-t border-white/10">
+        <div class="container mx-auto px-6">
+            <div class="max-w-2xl mx-auto glass-card p-8 rounded-xl border-l-4 border-Camera">
+                <h3 class="text-xl font-bold text-Camera mb-4 flex items-center gap-2">
+                    <i class="fas fa-key"></i> Demo Access
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <p class="text-sm text-gray-400 uppercase tracking-wider font-bold mb-2">Admin Portal</p>
+                        <div class="space-y-1">
+                            <p class="text-white">Admin access available for authorized personnel only.</p>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-400 uppercase tracking-wider font-bold mb-2">User Portal</p>
+                        <p class="text-gray-300 text-sm">Sign up for a new account to test the full user rental flow.
+                        </p>
+                        <a href="/register.html" class="text-action hover:underline text-sm mt-1 inline-block">Register
+                            Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black py-12 border-t border-white/10">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-6 md:mb-0 text-center md:text-left">
+                    <div class="flex items-center gap-2 justify-center md:justify-start mb-2 group">
+                        <span class="text-2xl">🎥</span>
+                        <span class="font-display font-bold text-xl tracking-wider text-white">
+                            Camera<span class="text-action">RENTAL</span>
+                        </span>
+                    </div>
+                    <p class="text-gray-500 text-sm">© 2026 Camera Rental. All rights reserved.</p>
+                </div>
+
+                <div class="flex gap-6">
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors"><i
+                            class="fab fa-instagram text-xl"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors"><i
+                            class="fab fa-twitter text-xl"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors"><i
+                            class="fab fa-linkedin text-xl"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/auth.js"></script>
+    <script>
+        // Update UI if logged in
+        if (isLoggedIn()) {
+            const user = getCurrentUser();
+            const dashboardLink = user.role === 'admin' ? '/admin/dashboard.html' : '/user/dashboard.html';
+            const authButtons = document.getElementById('auth-buttons');
+
+            authButtons.innerHTML = `
+                <a href="${dashboardLink}" class="hidden md:block text-gray-300 hover:text-white font-medium transition-colors">Dashboard</a>
+                <button onclick="logout()" class="btn-primary flex items-center gap-2">
+                    <span>Log Out</span>
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            `;
+        }
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('bg-black/80', 'backdrop-blur-md', 'shadow-lg');
+            } else {
+                nav.classList.remove('bg-black/80', 'backdrop-blur-md', 'shadow-lg');
+            }
+        });
+    </script>
+</body>
+
+</html>

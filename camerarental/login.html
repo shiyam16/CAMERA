@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Camera Rentals</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cinema: {
+                            black: '#0a0a0a',
+                            dark: '#1a1a1a',
+                            medium: '#2a2a2a',
+                            light: '#404040'
+                        },
+                        Camera: {
+                            DEFAULT: '#FFD700', // Gold
+                            light: '#FFE44D',
+                            dark: '#B39700'
+                        },
+                        action: {
+                            DEFAULT: '#FF6B35', // Orange
+                            hover: '#FF8C61',
+                            active: '#E55A2B'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif']
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 3s ease-in-out infinite',
+                        'slide-up': 'slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        glow: {
+                            '0%, 100%': { opacity: '0.5' },
+                            '50%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-cinema-black min-h-screen flex items-center justify-center relative overflow-hidden">
+    <!-- Background Effects -->
+    <div class="fixed inset-0 z-0 pointer-events-none">
+        <div
+            class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-action/20 rounded-full blur-[120px] animate-pulse">
+        </div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-Camera/10 rounded-full blur-[120px] animate-pulse"
+            style="animation-delay: 1s"></div>
+    </div>
+
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="max-w-md mx-auto w-full">
+            <!-- Logo -->
+            <div class="text-center mb-10 animate-slide-up">
+                <a href="/" class="inline-block group">
+                    <div class="text-6xl mb-4 animate-bounce">🍿</div>
+                    <div
+                        class="font-display font-bold text-3xl tracking-wider text-white group-hover:text-Camera transition-colors">
+                        Camera<span class="text-action">RENTALS</span>
+                    </div>
+                    <p class="text-gray-400 mt-2 text-sm tracking-wide uppercase">Login to Your Account</p>
+                </a>
+            </div>
+
+            <!-- Login Card -->
+            <div class="glass-card p-8 rounded-2xl border border-white/10 shadow-2xl relative animate-slide-up"
+                style="animation-delay: 0.1s">
+                <!-- Role Tabs -->
+                <div class="flex p-1 bg-black/40 rounded-xl mb-8 border border-white/5">
+                    <button onclick="switchRole('admin')" id="adminTab"
+                        class="flex-1 py-3 px-4 rounded-lg font-bold text-sm bg-white/5 text-gray-400 hover:text-white transition-all duration-300">
+                        Admin
+                    </button>
+                    <button onclick="switchRole('user')" id="userTab"
+                        class="flex-1 py-3 px-4 rounded-lg font-bold text-sm bg-action text-white shadow-lg shadow-action/25 transition-all duration-300">
+                        User
+                    </button>
+                </div>
+
+                <!-- Admin Login Form -->
+                <form id="adminForm" onsubmit="handleAdminLogin(event)" style="display: none;">
+                    <div class="space-y-5">
+                        <div class="group">
+                            <label
+                                class="block text-gray-400 text-xs font-bold uppercase tracking-wider mb-2 group-focus-within:text-action transition-colors">Username
+                                or Email</label>
+                            <div class="relative">
+                                <i
+                                    class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-action transition-colors"></i>
+                                <input type="text" id="adminUsername"
+                                    class="w-full bg-black/40 border border-white/10 rounded-xl py-3 pl-11 pr-4 text-white placeholder-gray-600 focus:outline-none focus:border-action/50 focus:ring-1 focus:ring-action/50 transition-all"
+                                    placeholder="admin" required>
+                            </div>
+                        </div>
+                        <div class="group">
+                            <label
+                                class="block text-gray-400 text-xs font-bold uppercase tracking-wider mb-2 group-focus-within:text-action transition-colors">Password</label>
+                            <div class="relative">
+                                <i
+                                    class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-action transition-colors"></i>
+                                <input type="password" id="adminPassword"
+                                    class="w-full bg-black/40 border border-white/10 rounded-xl py-3 pl-11 pr-4 text-white placeholder-gray-600 focus:outline-none focus:border-action/50 focus:ring-1 focus:ring-action/50 transition-all"
+                                    placeholder="••••••••" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary w-full py-4 text-lg shadow-xl shadow-action/20">Login
+                            as Admin</button>
+                    </div>
+                </form>
+
+                <!-- User Login Form -->
+                <form id="userForm" onsubmit="handleUserLogin(event)">
+                    <div class="space-y-5">
+                        <div class="group">
+                            <label
+                                class="block text-gray-400 text-xs font-bold uppercase tracking-wider mb-2 group-focus-within:text-action transition-colors">Email
+                                Address</label>
+                            <div class="relative">
+                                <i
+                                    class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-action transition-colors"></i>
+                                <input type="email" id="userEmail"
+                                    class="w-full bg-black/40 border border-white/10 rounded-xl py-3 pl-11 pr-4 text-white placeholder-gray-600 focus:outline-none focus:border-action/50 focus:ring-1 focus:ring-action/50 transition-all"
+                                    placeholder="name@example.com" required>
+                            </div>
+                        </div>
+                        <div class="group">
+                            <label
+                                class="block text-gray-400 text-xs font-bold uppercase tracking-wider mb-2 group-focus-within:text-action transition-colors">Password</label>
+                            <div class="relative">
+                                <i
+                                    class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-action transition-colors"></i>
+                                <input type="password" id="userPassword"
+                                    class="w-full bg-black/40 border border-white/10 rounded-xl py-3 pl-11 pr-4 text-white placeholder-gray-600 focus:outline-none focus:border-action/50 focus:ring-1 focus:ring-action/50 transition-all"
+                                    placeholder="••••••••" required>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-sm">
+                            <label class="flex items-center gap-2 cursor-pointer group">
+                                <input type="checkbox"
+                                    class="rounded border-white/20 bg-white/5 text-action focus:ring-offset-black focus:ring-action">
+                                <span class="text-gray-400 group-hover:text-white transition-colors">Remember me</span>
+                            </label>
+                            <a href="#" class="text-action hover:text-Camera transition-colors font-medium">Forgot
+                                Password?</a>
+                        </div>
+
+                        <button type="submit" class="btn-primary w-full py-4 text-lg shadow-xl shadow-action/20">Sign
+                            In</button>
+
+                        <p class="text-center text-gray-500 text-sm mt-6">
+                            New to Camera Rentals?
+                            <a href="/register.html"
+                                class="text-white hover:text-Camera font-bold transition-colors ml-1">Create
+                                Account</a>
+                        </p>
+                    </div>
+                </form>
+
+                <!-- Error Message -->
+                <div id="errorMessage"
+                    class="mt-6 p-4 bg-red-500/10 border border-red-500/20 text-red-500 rounded-xl text-center text-sm font-medium hidden animate-pulse">
+                </div>
+            </div>
+
+            <!-- Demo Info (Keep for usability but style it down) -->
+            <div class="mt-8 text-center animate-slide-up" style="animation-delay: 0.2s">
+                <button onclick="document.getElementById('demo-credentials').classList.toggle('hidden')"
+                    class="text-xs text-gray-600 hover:text-gray-400 transition-colors uppercase tracking-widest font-bold">
+                    System Access Info <i class="fas fa-chevron-down ml-1"></i>
+                </button>
+                <div id="demo-credentials"
+                    class="hidden mt-4 p-4 glass-card rounded-xl border border-white/5 text-left inline-block">
+                    <p class="text-xs text-gray-400 mb-1"><strong class="text-white">Admin:</strong> admin / admin123
+                    </p>
+                    <p class="text-xs text-gray-400"><strong class="text-white">User:</strong> Register or login with
+                        existing</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script>
+        let currentRole = 'user'; // Default to user for better UX
+
+        // Check if already logged in
+        if (isLoggedIn()) {
+            const user = getCurrentUser();
+            window.location.href = user.role === 'admin' ? '/admin/dashboard.html' : '/user/dashboard.html';
+        }
+
+        // Initialize tabs correctly based on default
+        window.onload = () => {
+            switchRole('user');
+        };
+
+        function switchRole(role) {
+            currentRole = role;
+            const adminTab = document.getElementById('adminTab');
+            const userTab = document.getElementById('userTab');
+            const adminForm = document.getElementById('adminForm');
+            const userForm = document.getElementById('userForm');
+            const errorMessage = document.getElementById('errorMessage');
+
+            // Hide error message
+            errorMessage.classList.add('hidden');
+
+            const activeClass = 'bg-action text-white shadow-lg shadow-action/25';
+            const inactiveClass = 'bg-white/5 text-gray-400 hover:text-white';
+
+            if (role === 'admin') {
+                // Style tabs
+                adminTab.className = `flex-1 py-3 px-4 rounded-lg font-bold text-sm transition-all duration-300 ${activeClass}`;
+                userTab.className = `flex-1 py-3 px-4 rounded-lg font-bold text-sm transition-all duration-300 ${inactiveClass}`;
+
+                // Show/hide forms with fade effect
+                adminForm.style.display = 'block';
+                adminForm.classList.add('fade-in');
+                userForm.style.display = 'none';
+            } else {
+                // Style tabs
+                userTab.className = `flex-1 py-3 px-4 rounded-lg font-bold text-sm transition-all duration-300 ${activeClass}`;
+                adminTab.className = `flex-1 py-3 px-4 rounded-lg font-bold text-sm transition-all duration-300 ${inactiveClass}`;
+
+                // Show/hide forms
+                userForm.style.display = 'block';
+                userForm.classList.add('fade-in');
+                adminForm.style.display = 'none';
+            }
+        }
+
+        async function handleAdminLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            const errorMessage = document.getElementById('errorMessage');
+
+            const result = await loginAdmin(username, password);
+
+            if (result.success) {
+                // Add success animation
+                const btn = event.target.querySelector('button[type="submit"]');
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
+
+                setTimeout(() => {
+                    window.location.href = result.role === 'admin' ? '/admin/dashboard.html' : '/user/dashboard.html';
+                }, 800);
+            } else {
+                errorMessage.innerHTML = `<i class="fas fa-exclamation-circle mr-2"></i> ${result.message}`;
+                errorMessage.classList.remove('hidden');
+
+                // Shake animation for error
+                const card = document.querySelector('.glass-card');
+                card.classList.add('animate-[shake_0.5s_ease-in-out]');
+                setTimeout(() => card.classList.remove('animate-[shake_0.5s_ease-in-out]'), 500);
+            }
+        }
+
+        async function handleUserLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('userEmail').value;
+            const password = document.getElementById('userPassword').value;
+            const errorMessage = document.getElementById('errorMessage');
+
+            const result = await loginUser(email, password);
+
+            if (result.success) {
+                // Add success animation
+                const btn = event.target.querySelector('button[type="submit"]');
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
+
+                setTimeout(() => {
+                    window.location.href = '/user/dashboard.html';
+                }, 800);
+            } else {
+                errorMessage.innerHTML = `<i class="fas fa-exclamation-circle mr-2"></i> ${result.message}`;
+                errorMessage.classList.remove('hidden');
+
+                // Shake animation for error
+                const card = document.querySelector('.glass-card');
+                card.classList.add('animate-[shake_0.5s_ease-in-out]');
+                setTimeout(() => card.classList.remove('animate-[shake_0.5s_ease-in-out]'), 500);
+            }
+        }
+    </script>
+</body>
+
+</html>

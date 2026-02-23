@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Camera Rentals</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cinema: {
+                            black: '#0a0a0a',
+                            dark: '#1a1a1a',
+                            medium: '#2a2a2a',
+                            light: '#404040'
+                        },
+                        Camera: {
+                            DEFAULT: '#FFD700', // Gold
+                            light: '#FFE44D',
+                            dark: '#B39700'
+                        },
+                        action: {
+                            DEFAULT: '#FF6B35', // Orange
+                            hover: '#FF8C61',
+                            active: '#E55A2B'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-cinema-black text-white h-screen overflow-hidden">
+    <div class="flex h-full">
+        <!-- Sidebar -->
+        <div id="sidebar" class="w-64 h-full hidden md:block"></div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+            <!-- Header -->
+            <header
+                class="bg-cinema-dark/50 backdrop-blur-md border-b border-white/5 p-6 flex justify-between items-center z-10">
+                <div>
+                    <h1 class="text-2xl font-bold font-display text-white">My Profile</h1>
+                    <p class="text-gray-400 text-sm mt-1">Manage your account and preferences</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button id="notificationBtn"
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white hover:bg-action hover:text-white transition-colors relative">
+                        <i class="far fa-bell"></i>
+                        <!-- Badge will be injected here by JS -->
+                    </button>
+                    <div
+                        class="w-10 h-10 rounded-full bg-gradient-to-br from-action to-Camera flex items-center justify-center overflow-hidden border border-white/10 text-black font-bold">
+                        <i class="far fa-user"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <main class="flex-1 overflow-y-auto p-6 scroll-smooth">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Profile Info -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="glass-card p-6 rounded-xl border border-white/5 relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 p-4 opacity-50">
+                                <i
+                                    class="fas fa-id-card text-8xl text-white/5 transform rotate-12 group-hover:scale-110 transition-transform duration-500"></i>
+                            </div>
+                            <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+                                <i class="fas fa-user-circle text-action"></i> Profile Information
+                            </h2>
+                            <div class="space-y-4 relative z-10">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="group/input">
+                                        <label
+                                            class="block text-gray-500 text-xs font-bold uppercase tracking-wider mb-2 group-hover/input:text-action transition-colors">Full
+                                            Name</label>
+                                        <input type="text" id="name"
+                                            class="w-full bg-black/40 border border-white/10 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-action/50 transition-all"
+                                            readonly>
+                                    </div>
+                                    <div class="group/input">
+                                        <label
+                                            class="block text-gray-500 text-xs font-bold uppercase tracking-wider mb-2 group-hover/input:text-action transition-colors">Email
+                                            Address</label>
+                                        <input type="email" id="email"
+                                            class="w-full bg-black/40 border border-white/10 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-action/50 transition-all"
+                                            readonly>
+                                    </div>
+                                    <div class="group/input">
+                                        <label
+                                            class="block text-gray-500 text-xs font-bold uppercase tracking-wider mb-2 group-hover/input:text-action transition-colors">Phone
+                                            Number</label>
+                                        <input type="tel" id="phone"
+                                            class="w-full bg-black/40 border border-white/10 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-action/50 transition-all"
+                                            readonly>
+                                    </div>
+                                    <div class="group/input">
+                                        <label
+                                            class="block text-gray-500 text-xs font-bold uppercase tracking-wider mb-2 group-hover/input:text-action transition-colors">Member
+                                            Since</label>
+                                        <input type="text" id="memberSince"
+                                            class="w-full bg-black/40 border border-white/10 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-action/50 transition-all"
+                                            readonly>
+                                    </div>
+                                </div>
+                                <div class="pt-4 flex justify-end">
+                                    <button
+                                        class="px-4 py-2 bg-white/5 hover:bg-white/10 text-gray-300 rounded-lg text-sm border border-white/5 transition-colors">
+                                        <i class="fas fa-pencil-alt mr-2"></i> Edit Profile
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Wishlist Section -->
+                        <div class="glass-card p-6 rounded-xl border border-white/5">
+                            <div class="flex justify-between items-center mb-6">
+                                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                                    <i class="fas fa-heart text-action"></i> My Wishlist
+                                </h2>
+                                <a href="/user/wishlist.html"
+                                    class="text-gray-400 hover:text-white text-sm font-medium transition-colors flex items-center gap-1 group">
+                                    View All <i
+                                        class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                                </a>
+                            </div>
+                            <div id="wishlistContainer" class="space-y-3"></div>
+                        </div>
+                    </div>
+
+                    <!-- Stats Sidebar -->
+                    <div class="space-y-6">
+                        <div class="glass-card p-6 rounded-xl border border-white/5">
+                            <h3
+                                class="text-lg font-bold text-white mb-6 uppercase tracking-wider text-sm border-b border-white/10 pb-2">
+                                Account Stats</h3>
+                            <div class="space-y-4">
+                                <div
+                                    class="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/5 group hover:bg-white/10 transition-colors">
+                                    <div>
+                                        <p class="text-3xl font-bold text-Camera group-hover:scale-110 transition-transform origin-left"
+                                            id="totalOrders">0</p>
+                                        <p class="text-gray-500 text-xs font-bold uppercase">Total Orders</p>
+                                    </div>
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-Camera/10 flex items-center justify-center text-Camera">
+                                        <i class="fas fa-box"></i>
+                                    </div>
+                                </div>
+                                <div
+                                    class="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/5 group hover:bg-white/10 transition-colors">
+                                    <div>
+                                        <p class="text-3xl font-bold text-action group-hover:scale-110 transition-transform origin-left"
+                                            id="wishlistCount">0</p>
+                                        <p class="text-gray-500 text-xs font-bold uppercase">Wishlist Items</p>
+                                    </div>
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-action/10 flex items-center justify-center text-action">
+                                        <i class="fas fa-heart"></i>
+                                    </div>
+                                </div>
+                                <div
+                                    class="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/5 group hover:bg-white/10 transition-colors">
+                                    <div>
+                                        <p class="text-3xl font-bold text-green-400 group-hover:scale-110 transition-transform origin-left"
+                                            id="completedOrders">0</p>
+                                        <p class="text-gray-500 text-xs font-bold uppercase">Completed Rentals</p>
+                                    </div>
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-green-400/10 flex items-center justify-center text-green-400">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card p-6 rounded-xl border border-white/5">
+                            <h3
+                                class="text-lg font-bold text-white mb-4 uppercase tracking-wider text-sm border-b border-white/10 pb-2">
+                                Quick Actions</h3>
+                            <div class="space-y-3">
+                                <a href="/user/equipment.html"
+                                    class="block w-full btn-primary text-center py-3 shadow-lg shadow-action/20">
+                                    Browse Equipment
+                                </a>
+                                <a href="/user/orders.html"
+                                    class="block w-full bg-white/5 hover:bg-white/10 text-white font-medium py-3 px-4 rounded-xl transition-all duration-300 border border-white/5 text-center">
+                                    View Orders
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Spacer -->
+                <div class="h-12"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Mobile Navigation (Bottom) -->
+    <div
+        class="md:hidden fixed bottom-0 left-0 right-0 bg-cinema-dark border-t border-white/10 p-4 flex justify-around items-center z-50 glass">
+        <a href="/user/dashboard.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-home text-xl mb-1"></i>
+            <span class="text-[10px]">Home</span>
+        </a>
+        <a href="/user/equipment.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-Camera text-xl mb-1"></i>
+            <span class="text-[10px]">Gear</span>
+        </a>
+        <a href="/user/orders.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-box text-xl mb-1"></i>
+            <span class="text-[10px]">Orders</span>
+        </a>
+        <a href="/user/profile.html" class="flex flex-col items-center text-action">
+            <i class="fas fa-user text-xl mb-1"></i>
+            <span class="text-[10px] font-bold">Profile</span>
+        </a>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/data.js"></script>
+    <script src="/js/components.js"></script>
+    <script>
+        // Protect page
+        protectPage('user');
+
+        const user = getCurrentUser();
+
+        // Generate sidebar
+        document.getElementById('sidebar').innerHTML = generateSidebar('user', 'profile');
+
+        // Load profile data
+        function loadProfile() {
+            const currentUser = getCurrentUser();
+            if (currentUser) {
+                document.getElementById('name').value = currentUser.name || '';
+                document.getElementById('email').value = currentUser.email || '';
+                document.getElementById('phone').value = currentUser.phone || '';
+                // Since registeredAt might not be in the login response user object in the same format, 
+                // we can just leave it or use a default if missing.
+                document.getElementById('memberSince').value = currentUser.created_at ? new Date(currentUser.created_at).toLocaleDateString() : 'N/A';
+            }
+        }
+
+        // Load stats
+        async function loadStats() {
+            const orders = await getUserOrders();
+            const wishlist = await getWishlist();
+            const completed = orders.filter(o => o.status === 'completed').length;
+
+            document.getElementById('totalOrders').textContent = orders.length;
+            document.getElementById('wishlistCount').textContent = wishlist.length.toString();
+            document.getElementById('completedOrders').textContent = completed;
+        }
+
+        // Load wishlist preview
+        async function loadWishlistPreview() {
+            const wishlist = (await getWishlist()).slice(0, 3);
+            const container = document.getElementById('wishlistContainer');
+
+            if (wishlist.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 border border-white/5 rounded-xl bg-black/20">
+                        <p class="text-gray-500 text-sm">Your wishlist is empty</p>
+                        <a href="/user/equipment.html" class="text-action text-xs font-bold mt-2 inline-block hover:underline">Browse Gear</a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="space-y-3">
+                    ${wishlist.map(eq => `
+                        <div class="flex items-center gap-3 p-3 bg-black/30 rounded-xl border border-white/5 hover:bg-white/5 transition-colors group">
+                            <img src="${eq.image}" alt="${eq.name}" class="w-16 h-16 object-cover rounded-lg">
+                            <div class="flex-1 min-w-0">
+                                <p class="font-bold text-gray-200 truncate group-hover:text-action transition-colors">${eq.name}</p>
+                                <p class="text-sm text-Camera font-bold">₹${eq.price}/${eq.price_unit || 'day'}</p>
+                            </div>
+                            <button onclick="removeFromWishlistAndReload('${eq.id}')" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-gray-500 hover:bg-red-500/20 hover:text-red-500 transition-all">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // Remove from wishlist and reload
+        window.removeFromWishlistAndReload = async function (equipmentId) {
+            const success = await removeFromWishlist(equipmentId);
+            if (success) {
+                showToast('Removed from wishlist', 'success');
+                await loadWishlistPreview();
+                await loadStats();
+            } else {
+                showToast('Failed to remove from wishlist', 'error');
+            }
+        }
+
+        // Initialize
+        async function initProfile() {
+            loadProfile();
+            await loadStats();
+            await loadWishlistPreview();
+        }
+
+        initProfile();
+
+        // Setup Notifications
+        setupNotificationSystem();
+
+        // Setup Notifications
+        setupNotificationSystem();
+    </script>
+</body>
+
+</html>

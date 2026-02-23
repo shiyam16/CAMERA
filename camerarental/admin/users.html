@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users Management - Camera Rentals</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cinema: {
+                            black: '#0a0a0a',
+                            dark: '#1a1a1a',
+                            medium: '#2a2a2a',
+                            light: '#404040'
+                        },
+                        Camera: {
+                            DEFAULT: '#FFD700', // Gold
+                            light: '#FFE44D',
+                            dark: '#B39700'
+                        },
+                        action: {
+                            DEFAULT: '#FF6B35', // Orange
+                            hover: '#FF8C61',
+                            active: '#E55A2B'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-cinema-black text-white h-screen overflow-hidden">
+    <div class="flex h-full">
+        <!-- Sidebar -->
+        <div id="sidebar" class="w-64 h-full hidden md:block"></div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+            <!-- Header -->
+            <header
+                class="bg-cinema-dark/50 backdrop-blur-md border-b border-white/5 p-6 flex justify-between items-center z-10">
+                <div>
+                    <h1 class="text-2xl font-bold font-display text-white">Users Management</h1>
+                    <p class="text-gray-400 text-sm mt-1">View and manage registered users</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div
+                        class="w-10 h-10 rounded-full bg-action flex items-center justify-center font-bold text-white shadow-lg shadow-action/20">
+                        A
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <main class="flex-1 overflow-y-auto p-6 scroll-smooth">
+                <!-- Search -->
+                <div class="glass-card mb-8 p-4 rounded-xl border border-white/5">
+                    <div class="relative">
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                        <input type="text" id="searchInput" placeholder="Search users by name or email..."
+                            class="w-full bg-black/40 border border-white/10 rounded-xl py-2 px-4 pl-10 text-white placeholder-gray-600 focus:outline-none focus:border-action/50 focus:ring-1 focus:ring-action/50 transition-all"
+                            onkeyup="filterUsers()">
+                    </div>
+                </div>
+
+                <!-- Users Table -->
+                <div class="glass-card rounded-xl border border-white/5 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse" id="usersTable">
+                            <thead>
+                                <tr
+                                    class="bg-white/5 border-b border-white/10 text-gray-400 text-xs uppercase tracking-wider">
+                                    <th class="p-4 font-bold">User</th>
+                                    <th class="p-4 font-bold">Phone No.</th>
+                                    <th class="p-4 font-bold">Role</th>
+                                    <th class="p-4 font-bold">Joined Date</th>
+                                    <th class="p-4 font-bold text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody" class="divide-y divide-white/5"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyState" class="text-center py-20 hidden">
+                        <div class="text-6xl mb-6 opacity-50">👥</div>
+                        <h3 class="text-xl font-bold text-white mb-2">No Users Found</h3>
+                        <p class="text-gray-500">No users match your criteria</p>
+                    </div>
+                </div>
+
+                <!-- Footer Spacer -->
+                <div class="h-12"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Mobile Navigation (Bottom) -->
+    <div
+        class="md:hidden fixed bottom-0 left-0 right-0 bg-cinema-dark border-t border-white/10 p-4 flex justify-around items-center z-50 glass">
+        <a href="/admin/dashboard.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-chart-line text-xl mb-1"></i>
+            <span class="text-[10px]">Dash</span>
+        </a>
+        <a href="/admin/orders.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-box text-xl mb-1"></i>
+            <span class="text-[10px]">Orders</span>
+        </a>
+        <a href="/admin/equipment.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-Camera text-xl mb-1"></i>
+            <span class="text-[10px]">Gear</span>
+        </a>
+        <a href="/admin/users.html" class="flex flex-col items-center text-action">
+            <i class="fas fa-users text-xl mb-1"></i>
+            <span class="text-[10px] font-bold">Users</span>
+        </a>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/data.js"></script>
+    <script src="/js/components.js"></script>
+    <script>
+        // Protect page
+        protectPage('admin');
+
+        // Generate sidebar
+        document.getElementById('sidebar').innerHTML = generateSidebar('admin', 'users');
+
+        let allUsers = [];
+
+        // Load users
+        async function loadUsers() {
+            allUsers = await getUsers();
+            displayUsers(allUsers);
+        }
+
+        // Display users
+        function displayUsers(users) {
+            const tbody = document.getElementById('usersTableBody');
+            const emptyState = document.getElementById('emptyState');
+
+            if (users.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            tbody.innerHTML = users.map(user => {
+                const joinedDate = user.created_at ? new Date(user.created_at).toLocaleDateString() : 'N/A';
+
+                return `
+                    <tr class="hover:bg-white/5 transition-colors group">
+                        <td class="p-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-action to-Camera flex items-center justify-center text-black font-bold text-sm">
+                                    ${(user.name || 'U').charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                    <p class="font-bold text-gray-200 group-hover:text-action transition-colors">${user.name || 'N/A'}</p>
+                                    <p class="text-xs text-gray-500">${user.email || 'N/A'}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="p-4 text-gray-400 font-mono text-sm">${user.phone || 'N/A'}</td>
+                        <td class="p-4"><span class="bg-blue-500/10 text-blue-400 text-xs font-bold px-2 py-1 rounded border border-blue-500/20 uppercase">${user.role || 'user'}</span></td>
+                        <td class="p-4 text-gray-400 text-sm">${joinedDate}</td>
+                        <td class="p-4 text-right">
+                            <button onclick="viewUserDetails('${user.id}')" class="text-gray-400 hover:text-white transition-colors bg-white/5 hover:bg-white/10 p-2 rounded-lg">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Filter users
+        function filterUsers() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+            if (!searchTerm) {
+                displayUsers(allUsers);
+                return;
+            }
+
+            const filtered = allUsers.filter(user =>
+                (user.name && user.name.toLowerCase().includes(searchTerm)) ||
+                (user.email && user.email.toLowerCase().includes(searchTerm)) ||
+                (user.phone && user.phone.includes(searchTerm))
+            );
+
+            displayUsers(filtered);
+        }
+
+        // View user details
+        window.viewUserDetails = async function (userId) {
+            const user = allUsers.find(u => u.id == userId);
+            if (!user) return;
+
+            const allOrders = await getAllOrders();
+            const orders = allOrders.filter(o => o.user_id == userId);
+            // Wishlist count would need a specific endpoint if we want real data here, 
+            // for now let's just show 0 or hide it since it's not and admin priority.
+            const wishlistCount = "N/A";
+
+            showModal(`User Details`, `
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-action to-Camera flex items-center justify-center text-black font-bold text-3xl mb-3 shadow-[0_0_20px_rgba(255,107,53,0.3)]">
+                        ${(user.name || 'U').charAt(0).toUpperCase()}
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-1">${user.name || 'N/A'}</h3>
+                    <p class="text-gray-400 text-sm">${user.email || 'N/A'}</p>
+                </div>
+
+                <div class="space-y-4 bg-white/5 p-4 rounded-xl border border-white/5 mb-6">
+                    <div class="flex justify-between items-center border-b border-white/5 pb-2">
+                        <span class="text-gray-500 text-sm">Phone Number</span>
+                        <span class="text-gray-300 font-mono">${user.phone || 'N/A'}</span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-white/5 pb-2">
+                         <span class="text-gray-500 text-sm">Member Since</span>
+                        <span class="text-gray-300">${user.created_at ? new Date(user.created_at).toLocaleDateString() : 'N/A'}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                         <span class="text-gray-500 text-sm">Role</span>
+                        <span class="bg-blue-500/10 text-blue-400 text-xs font-bold px-2 py-1 rounded border border-blue-500/20 uppercase">${user.role || 'user'}</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-black/30 p-4 rounded-xl border border-white/5 text-center">
+                        <p class="text-2xl font-bold text-action mb-1">${orders.length}</p>
+                        <p class="text-gray-500 text-xs uppercase font-bold">Total Orders</p>
+                    </div>
+                    <div class="bg-black/30 p-4 rounded-xl border border-white/5 text-center">
+                        <p class="text-2xl font-bold text-Camera mb-1">${wishlistCount}</p>
+                        <p class="text-gray-500 text-xs uppercase font-bold">Wishlist Items</p>
+                    </div>
+                </div>
+            `);
+        }
+
+        // Initialize
+        loadUsers();
+    </script>
+</body>
+
+</html>

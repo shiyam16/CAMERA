@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - Camera Rentals</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cinema: {
+                            black: '#0a0a0a',
+                            dark: '#1a1a1a',
+                            medium: '#2a2a2a',
+                            light: '#404040'
+                        },
+                        Camera: {
+                            DEFAULT: '#FFD700', // Gold
+                            light: '#FFE44D',
+                            dark: '#B39700'
+                        },
+                        action: {
+                            DEFAULT: '#FF6B35', // Orange
+                            hover: '#FF8C61',
+                            active: '#E55A2B'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/css/styles.css">
+    <!-- Add FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-cinema-black text-white h-screen overflow-hidden">
+    <div class="flex h-full">
+        <!-- Sidebar -->
+        <div id="sidebar" class="w-64 h-full hidden md:block"></div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+            <!-- Header -->
+            <header
+                class="bg-cinema-dark/50 backdrop-blur-md border-b border-white/5 p-6 flex justify-between items-center z-10">
+                <div>
+                    <h1 class="text-2xl font-bold font-display text-white">Welcome Back!</h1>
+                    <p class="text-gray-400 text-sm mt-1" id="welcomeMessage">Loading...</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button id="notificationBtn"
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white hover:bg-action hover:text-white transition-colors relative">
+                        <i class="far fa-bell"></i>
+                        <!-- Badge will be injected here by JS -->
+                    </button>
+                    <a href="/user/profile.html"
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center overflow-hidden border border-white/10">
+                        <i class="far fa-user"></i>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <main class="flex-1 overflow-y-auto p-6 scroll-smooth">
+                <!-- Stats Grid -->
+                <div id="statsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <!-- Loading Stats -->
+                    <div class="glass-card h-32 animate-pulse"></div>
+                    <div class="glass-card h-32 animate-pulse"></div>
+                    <div class="glass-card h-32 animate-pulse"></div>
+                </div>
+
+                <!-- Featured Equipment -->
+                <div class="mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-white font-display">Recommended For You</h2>
+                        <a href="/user/equipment.html"
+                            class="text-action text-sm font-medium hover:text-Camera transition-colors flex items-center gap-1">View
+                            All <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div id="featuredEquipment" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                </div>
+
+                <!-- Recent Orders -->
+                <div>
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-white font-display">Recent Activity</h2>
+                        <a href="/user/orders.html"
+                            class="text-action text-sm font-medium hover:text-Camera transition-colors flex items-center gap-1">View
+                            History <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div id="recentOrders" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+                </div>
+
+                <!-- Footer Spacer -->
+                <div class="h-12"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Mobile Navigation (Bottom) -->
+    <div
+        class="md:hidden fixed bottom-0 left-0 right-0 bg-cinema-dark border-t border-white/10 p-4 flex justify-around items-center z-50 glass">
+        <a href="/user/dashboard.html" class="flex flex-col items-center text-action">
+            <i class="fas fa-home text-xl mb-1"></i>
+            <span class="text-[10px] font-bold">Home</span>
+        </a>
+        <a href="/user/equipment.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-Camera text-xl mb-1"></i>
+            <span class="text-[10px]">Gear</span>
+        </a>
+        <a href="/user/orders.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-box text-xl mb-1"></i>
+            <span class="text-[10px]">Orders</span>
+        </a>
+        <a href="/user/profile.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-user text-xl mb-1"></i>
+            <span class="text-[10px]">Profile</span>
+        </a>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/data.js"></script>
+    <script src="/js/components.js"></script>
+    <script>
+        // Protect page
+        protectPage('user');
+
+        const user = getCurrentUser();
+
+        // Generate sidebar
+        document.getElementById('sidebar').innerHTML = generateSidebar('user', 'dashboard');
+
+        // Welcome message
+        document.getElementById('welcomeMessage').textContent = `Ready to create your next masterpiece, ${user.name}?`;
+
+        let wishlistIds = [];
+
+        // Load stats
+        async function loadStats() {
+            const myOrders = await getUserOrders();
+            const wishlist = await getWishlist();
+            wishlistIds = wishlist.map(item => item.id);
+            const pendingOrders = myOrders.filter(o => o.status === 'pending').length;
+
+            const stats = [
+                { icon: '<i class="fas fa-box"></i>', title: 'Active Rentals', value: myOrders.length, color: 'text-action' },
+                { icon: '<i class="fas fa-heart"></i>', title: 'Wishlist', value: wishlistIds.length, color: 'text-red-500' },
+                { icon: '<i class="fas fa-clock"></i>', title: 'Pending Approval', value: pendingOrders, color: 'text-Camera' }
+            ];
+
+            document.getElementById('statsContainer').innerHTML = stats.map(stat =>
+                generateStatsCard(stat.icon, stat.title, stat.value, stat.color)
+            ).join('');
+        }
+
+        // Load featured equipment
+        async function loadFeaturedEquipment() {
+            const equipment = (await getAllEquipment()).slice(0, 3);
+            document.getElementById('featuredEquipment').innerHTML = equipment.map(eq => {
+                const isWishlisted = wishlistIds.includes(eq.id);
+                return generateEquipmentCard(eq, isWishlisted);
+            }).join('');
+        }
+
+        // Load recent orders
+        async function loadRecentOrders() {
+            const orders = (await getUserOrders()).slice(-2).reverse();
+
+            if (orders.length === 0) {
+                document.getElementById('recentOrders').innerHTML = `
+                    <div class="col-span-1 lg:col-span-2 text-center py-12 glass-card rounded-xl border border-white/5 border-dashed">
+                        <div class="text-6xl mb-4 opacity-50">🍿</div>
+                        <h3 class="text-xl font-bold text-white mb-2">No Recent Activity</h3>
+                        <p class="text-gray-500 mb-6">You haven't rented any equipment yet.</p>
+                        <a href="/user/equipment.html" class="btn-primary inline-flex items-center gap-2">
+                            <i class="fas fa-search"></i> Browse Catalog
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+
+            document.getElementById('recentOrders').innerHTML = orders.map(order =>
+                generateOrderCard(order, false)
+            ).join('');
+        }
+
+        // Toggle wishlist (Available globally for onclick handlers)
+        window.toggleWishlist = async function (equipmentId) {
+            const btn = document.getElementById(`wishlist-${equipmentId}`);
+            const isWishlisted = wishlistIds.includes(parseInt(equipmentId));
+
+            if (isWishlisted) {
+                const success = await removeFromWishlist(equipmentId);
+                if (success) {
+                    wishlistIds = wishlistIds.filter(id => id != equipmentId);
+                    if (btn) {
+                        btn.innerHTML = '<i class="far fa-heart"></i>';
+                        btn.classList.remove('text-action');
+                    }
+                    showToast('Removed from wishlist', 'success');
+                }
+            } else {
+                const success = await addToWishlist(equipmentId);
+                if (success) {
+                    wishlistIds.push(parseInt(equipmentId));
+                    if (btn) {
+                        btn.innerHTML = '<i class="fas fa-heart"></i>';
+                        btn.classList.add('text-action');
+                    }
+                    showToast('Added to wishlist', 'success');
+                }
+            }
+
+            // Reload stats to reflect count change
+            loadStats();
+        }
+
+        // Rent equipment
+        window.rentEquipment = function (equipmentId) {
+            window.location.href = `/user/equipment.html?rent=${equipmentId}`;
+        }
+
+        // Initialize
+        async function initDashboard() {
+            await loadStats();
+            await loadFeaturedEquipment();
+            await loadRecentOrders();
+        }
+
+        initDashboard();
+
+        // Setup Notifications
+        setupNotificationSystem();
+
+        // Setup Notifications
+        setupNotificationSystem();
+    </script>
+</body>
+
+</html>

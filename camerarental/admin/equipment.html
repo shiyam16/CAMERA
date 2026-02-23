@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipment Management - Camera Rental</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cinema: {
+                            black: '#0a0a0a',
+                            dark: '#1a1a1a',
+                            medium: '#2a2a2a',
+                            light: '#404040'
+                        },
+                        Camera: {
+                            DEFAULT: '#FFD700', // Gold
+                            light: '#FFE44D',
+                            dark: '#B39700'
+                        },
+                        action: {
+                            DEFAULT: '#FF6B35', // Orange
+                            hover: '#FF8C61',
+                            active: '#E55A2B'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-cinema-black text-white h-screen overflow-hidden">
+    <div class="flex h-full">
+        <!-- Sidebar -->
+        <div id="sidebar" class="w-64 h-full hidden md:block"></div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+            <!-- Header -->
+            <header
+                class="bg-cinema-dark/50 backdrop-blur-md border-b border-white/5 p-6 flex justify-between items-center z-10">
+                <div>
+                    <h1 class="text-2xl font-bold font-display text-white">Equipment Management</h1>
+                    <p class="text-gray-400 text-sm mt-1">Manage your Camera rental inventory</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="showAddEquipment()"
+                        class="btn-primary flex items-center gap-2 shadow-lg shadow-action/20">
+                        <i class="fas fa-plus"></i> Add Equipment
+                    </button>
+                    <div
+                        class="w-10 h-10 rounded-full bg-action flex items-center justify-center font-bold text-white shadow-lg shadow-action/20">
+                        A
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <main class="flex-1 overflow-y-auto p-6 scroll-smooth">
+                <!-- Filters -->
+                <div class="glass-card mb-8 p-4 rounded-xl border border-white/5 flex flex-wrap gap-4 items-center">
+                    <div class="flex-1 min-w-[250px] relative">
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                        <input type="text" id="searchInput" placeholder="Search equipment..."
+                            class="w-full bg-black/40 border border-white/10 rounded-xl py-2 px-4 pl-10 text-white placeholder-gray-600 focus:outline-none focus:border-action/50 focus:ring-1 focus:ring-action/50 transition-all"
+                            onkeyup="filterEquipment()">
+                    </div>
+                    <select id="categoryFilter"
+                        class="bg-black/40 border border-white/10 text-white text-sm rounded-xl focus:ring-action focus:border-action block p-2.5 min-w-[150px]"
+                        onchange="filterEquipment()">
+                        <option value="all">All Categories</option>
+                        <option value="Camera">Camera</option>
+                        <option value="Lens">Lens</option>
+                        <option value="Gimbal">Gimbal</option>
+                        <option value="Lighting">Lighting</option>
+                        <option value="Tripod">Tripod</option>
+                    </select>
+                </div>
+
+                <!-- Equipment Grid -->
+                <div id="equipmentContainer"
+                    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+
+                <!-- Footer Spacer -->
+                <div class="h-12"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Mobile Navigation (Bottom) -->
+    <div
+        class="md:hidden fixed bottom-0 left-0 right-0 bg-cinema-dark border-t border-white/10 p-4 flex justify-around items-center z-50 glass">
+        <a href="/admin/dashboard.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-chart-line text-xl mb-1"></i>
+            <span class="text-[10px]">Dash</span>
+        </a>
+        <a href="/admin/orders.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-box text-xl mb-1"></i>
+            <span class="text-[10px]">Orders</span>
+        </a>
+        <a href="/admin/equipment.html" class="flex flex-col items-center text-action">
+            <i class="fas fa-Camera text-xl mb-1"></i>
+            <span class="text-[10px] font-bold">Gear</span>
+        </a>
+        <a href="/admin/users.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-users text-xl mb-1"></i>
+            <span class="text-[10px]">Users</span>
+        </a>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div id="equipmentModal"
+        class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-[100] p-4">
+        <div
+            class="glass-card rounded-2xl p-8 max-w-lg w-full border border-white/10 shadow-2xl transform scale-100 transition-all max-h-[90vh] overflow-y-auto">
+            <h3 class="text-2xl font-bold text-white mb-6 font-display" id="modalTitle">Add Equipment</h3>
+            <form id="equipmentForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                <input type="hidden" id="eqId">
+                <div>
+                    <label class="block text-gray-400 text-xs font-bold uppercase tracking-wider mb-2">Name</label>
+                    <input type="text" id="eqName"
+                        class="w-full bg-black/40 border border-white/10 rounded-xl py-2 px-4 text-white focus:outline-none focus:border-action/50"
+                        required>
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-xs font-bold uppercase tracking-wider mb-2">Category</label>
+                    <select id="eqCategory"
+                        class="w-full bg-black/40 border border-white/10 rounded-xl py-2 px-4 text-white focus:outline-none focus:border-action/50"
+                        required>
+                        <option value="Camera">Camera</option>
+                        <option value="Lens">Lens</option>
+                        <option value="Gimbal">Gimbal</option>
+                        <option value="Lighting">Lighting</option>
+                        <option value="Tripod">Tripod</option>
+                    </select>
+                </div>
+                <div>
+                    <label
+                        class="block text-gray-400 text-xs font-bold uppercase tracking-wider mb-2">Description</label>
+                    <textarea id="eqDescription"
+                        class="w-full bg-black/40 border border-white/10 rounded-xl py-2 px-4 text-white focus:outline-none focus:border-action/50"
+                        rows="3" required></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gray-400 text-xs font-bold uppercase tracking-wider mb-2">Price
+                            (₹)</label>
+                        <input type="number" id="eqPrice"
+                            class="w-full bg-black/40 border border-white/10 rounded-xl py-2 px-4 text-white focus:outline-none focus:border-action/50"
+                            required min="1">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-xs font-bold uppercase tracking-wider mb-2">Image URL</label>
+                    <input type="url" id="eqImage"
+                        class="w-full bg-black/40 border border-white/10 rounded-xl py-2 px-4 text-white focus:outline-none focus:border-action/50"
+                        required placeholder="https://...">
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-xs font-bold uppercase tracking-wider mb-2">Specs (Comma
+                        separated)</label>
+                    <input type="text" id="eqSpecs"
+                        class="w-full bg-black/40 border border-white/10 rounded-xl py-2 px-4 text-white focus:outline-none focus:border-action/50"
+                        required placeholder="4K, 20MP, etc.">
+                </div>
+                <div class="flex items-center mt-6">
+                    <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" id="eqAvailable" class="sr-only peer" checked>
+                        <div
+                            class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500 relative">
+                        </div>
+                        <span class="ml-3 text-sm font-medium text-gray-300">Available</span>
+                    </label>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4">
+                    <button type="button" onclick="closeEquipmentModal()"
+                        class="px-6 py-2 rounded-lg border border-white/10 text-white hover:bg-white/5 transition-colors">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Equipment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/data.js"></script>
+    <script src="/js/components.js"></script>
+    <script>
+        // Protect page
+        protectPage('admin');
+
+        // Generate sidebar
+        document.getElementById('sidebar').innerHTML = generateSidebar('admin', 'equipment');
+
+        let allEquipment = [];
+
+        // Load equipment
+        async function loadEquipment() {
+            allEquipment = await getAllEquipment();
+            displayEquipment(allEquipment);
+        }
+
+        // Display equipment
+        function displayEquipment(equipment) {
+            const container = document.getElementById('equipmentContainer');
+            if (equipment.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12 glass-card rounded-xl border border-white/5 border-dashed">
+                        <div class="text-6xl mb-4 opacity-50">📷</div>
+                        <h3 class="text-xl font-bold text-white mb-2">No Equipment Found</h3>
+                        <p class="text-gray-500">Try adjusting your filters or search terms.</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = equipment.map(eq => generateEquipmentCard(eq, false, true)).join('');
+            }
+        }
+
+        // Filter equipment
+        function filterEquipment() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+
+            let filtered = [...allEquipment];
+
+            if (category !== 'all') {
+                filtered = filtered.filter(eq => eq.category === category);
+            }
+
+            if (searchTerm) {
+                filtered = filtered.filter(eq =>
+                    eq.name.toLowerCase().includes(searchTerm) ||
+                    eq.description.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            displayEquipment(filtered);
+        }
+
+        // Modal Functions
+        function showAddEquipment() {
+            document.getElementById('modalTitle').textContent = 'Add New Equipment';
+            document.getElementById('equipmentForm').reset();
+            document.getElementById('eqId').value = '';
+            document.getElementById('equipmentModal').classList.remove('hidden');
+            document.getElementById('equipmentModal').classList.add('flex');
+        }
+
+        async function editEquipment(id) {
+            const eq = await getEquipmentById(id);
+            if (!eq) return;
+
+            document.getElementById('modalTitle').textContent = 'Edit Equipment';
+            document.getElementById('eqId').value = eq.id;
+            document.getElementById('eqName').value = eq.name;
+            document.getElementById('eqCategory').value = eq.category;
+            document.getElementById('eqDescription').value = eq.description;
+            document.getElementById('eqPrice').value = eq.price;
+            document.getElementById('eqImage').value = eq.image;
+            // Handle specs correctly if it's an array
+            const specsVal = Array.isArray(eq.specs) ? eq.specs.join(', ') : (eq.specs || '');
+            document.getElementById('eqSpecs').value = specsVal;
+            document.getElementById('eqAvailable').checked = eq.available;
+
+
+            document.getElementById('equipmentModal').classList.remove('hidden');
+            document.getElementById('equipmentModal').classList.add('flex');
+        }
+
+        function closeEquipmentModal() {
+            document.getElementById('equipmentModal').classList.add('hidden');
+            document.getElementById('equipmentModal').classList.remove('flex');
+        }
+
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+
+            const id = document.getElementById('eqId').value;
+            const priceVal = parseFloat(document.getElementById('eqPrice').value);
+
+            const data = {
+                name: document.getElementById('eqName').value,
+                category: document.getElementById('eqCategory').value,
+                description: document.getElementById('eqDescription').value,
+                price: priceVal,
+                priceUnit: 'per day',
+                image: document.getElementById('eqImage').value,
+                available: document.getElementById('eqAvailable').checked ? 1 : 0,
+                specs: document.getElementById('eqSpecs').value.split(',').map(s => s.trim()).filter(s => s)
+            };
+
+            if (id) {
+                const success = await updateEquipment(id, data);
+                if (success) showToast('Equipment updated successfully', 'success');
+                else showToast('Failed to update equipment', 'error');
+            } else {
+                const result = await addEquipment(data);
+                if (result) showToast('Equipment added successfully', 'success');
+                else showToast('Failed to add equipment', 'error');
+            }
+
+            closeEquipmentModal();
+            await loadEquipment();
+        }
+
+        async function deleteEquipmentConfirm(id) {
+            // We use the simple window.confirm or a custom modal logic. 
+            // The components.js has a showModal, let's use that if possible.
+            // But wait, the previous code used confirmModal which was dynamically attached.
+            // Let's use components.js showModal
+            showModal('Delete Equipment?', 'Are you sure you want to delete this equipment? This cannot be undone.', async () => {
+                const success = await deleteEquipment(id);
+                if (success) {
+                    showToast('Equipment deleted successfully', 'success');
+                    await loadEquipment();
+                } else {
+                    showToast('Failed to delete equipment', 'error');
+                }
+            });
+        }
+
+        // Expose functions to window because components.js onclick handlers look for them globally
+        window.editEquipment = editEquipment;
+        window.deleteEquipmentConfirm = deleteEquipmentConfirm;
+
+        // Initialize
+        loadEquipment();
+    </script>
+</body>
+
+</html>

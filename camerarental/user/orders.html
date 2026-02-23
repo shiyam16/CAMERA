@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - Camera Rentals</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cinema: {
+                            black: '#0a0a0a',
+                            dark: '#1a1a1a',
+                            medium: '#2a2a2a',
+                            light: '#404040'
+                        },
+                        Camera: {
+                            DEFAULT: '#FFD700', // Gold
+                            light: '#FFE44D',
+                            dark: '#B39700'
+                        },
+                        action: {
+                            DEFAULT: '#FF6B35', // Orange
+                            hover: '#FF8C61',
+                            active: '#E55A2B'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-cinema-black text-white h-screen overflow-hidden">
+    <div class="flex h-full">
+        <!-- Sidebar -->
+        <div id="sidebar" class="w-64 h-full hidden md:block"></div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+            <!-- Header -->
+            <header
+                class="bg-cinema-dark/50 backdrop-blur-md border-b border-white/5 p-6 flex justify-between items-center z-10">
+                <div>
+                    <h1 class="text-2xl font-bold font-display text-white">My Orders</h1>
+                    <p class="text-gray-400 text-sm mt-1">Track and manage your rental orders</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button id="notificationBtn"
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white hover:bg-action hover:text-white transition-colors relative">
+                        <i class="far fa-bell"></i>
+                        <!-- Badge will be injected here by JS -->
+                    </button>
+                    <a href="/user/profile.html"
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center overflow-hidden border border-white/10">
+                        <i class="far fa-user"></i>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <main class="flex-1 overflow-y-auto p-6 scroll-smooth">
+                <!-- Filters -->
+                <div class="glass-card mb-8 p-4 rounded-xl border border-white/5 flex items-center">
+                    <i class="fas fa-filter text-gray-500 mr-3"></i>
+                    <select id="statusFilter"
+                        class="bg-black/40 border border-white/10 text-white text-sm rounded-xl focus:ring-action focus:border-action block p-2.5 min-w-[200px]"
+                        onchange="filterOrders()">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+
+                <!-- Orders Grid -->
+                <div id="ordersContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-[800px] mx-auto"></div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="text-center py-20 hidden">
+                    <div class="text-6xl mb-6 opacity-50">📦</div>
+                    <h3 class="text-xl font-bold text-white mb-2">No Orders Found</h3>
+                    <p class="text-gray-500 mb-6">You haven't placed any orders yet</p>
+                    <a href="/user/equipment.html" class="btn-primary inline-block shadow-lg shadow-action/20">Browse
+                        Equipment</a>
+                </div>
+
+                <!-- Footer Spacer -->
+                <div class="h-12"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Mobile Navigation (Bottom) -->
+    <div
+        class="md:hidden fixed bottom-0 left-0 right-0 bg-cinema-dark border-t border-white/10 p-4 flex justify-around items-center z-50 glass">
+        <a href="/user/dashboard.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-home text-xl mb-1"></i>
+            <span class="text-[10px]">Home</span>
+        </a>
+        <a href="/user/equipment.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-Camera text-xl mb-1"></i>
+            <span class="text-[10px]">Gear</span>
+        </a>
+        <a href="/user/orders.html" class="flex flex-col items-center text-action">
+            <i class="fas fa-box text-xl mb-1"></i>
+            <span class="text-[10px] font-bold">Orders</span>
+        </a>
+        <a href="/user/profile.html" class="flex flex-col items-center text-gray-500 hover:text-white">
+            <i class="fas fa-user text-xl mb-1"></i>
+            <span class="text-[10px]">Profile</span>
+        </a>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/data.js"></script>
+    <script src="/js/components.js"></script>
+    <script>
+        // Protect page
+        protectPage('user');
+
+        const user = getCurrentUser();
+
+        // Generate sidebar
+        document.getElementById('sidebar').innerHTML = generateSidebar('user', 'orders');
+
+        let allOrders = [];
+
+        // Load user's orders only
+        async function loadOrders() {
+            allOrders = await getUserOrders();
+            displayOrders(allOrders);
+        }
+
+        // Display orders
+        function displayOrders(orders) {
+            const container = document.getElementById('ordersContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            if (orders.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            container.innerHTML = orders.map(order => generateOrderCard(order, false)).join('');
+        }
+
+        // Filter orders
+        function filterOrders() {
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            let filtered = [...allOrders];
+
+            if (statusFilter !== 'all') {
+                filtered = filtered.filter(order => order.status === statusFilter);
+            }
+
+            displayOrders(filtered);
+        }
+
+        // Initialize
+        loadOrders();
+
+        // Setup Notifications
+        setupNotificationSystem();
+    </script>
+</body>
+
+</html>
